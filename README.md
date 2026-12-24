@@ -69,12 +69,13 @@ Measured against Ark 26.12, one after the other in the same virtual screen, with
 | 7z | 61 | not measured |
 | Processor, doing nothing | 0% | 0% |
 
-The archives are within 3% of the size of Ark's. Making a 7z is slow because it uses one core; tar.xz is about as small and uses all of them.
+The archives are within 3% of the size of Ark's. 1.5 million files are listed in about 2 seconds. Making a 7z is slow because it uses one core; tar.xz is about as small and uses all of them.
 
 ## Good to know
 
 - **Passwords are only for zip.** The names of the files stay readable, as in every zip. The old and weak ZipCrypto is read, and never written. Encrypted 7z and rar can't be opened.
 - **Changing an archive writes all of it again**, which takes as long as making it. The password is asked for when it has one.
+- An archive with more than two million files isn't opened.
 - **Permissions, dates and links** are kept, as far as the format has them. Extended attributes and access lists aren't.
 - In a zip or 7z, an accent that is stored apart from its letter (as macOS does) comes out joined to it. A tar keeps the name byte for byte.
 - Setuid, setgid and sticky bits are always dropped.
@@ -84,7 +85,7 @@ The archives are within 3% of the size of Ark's. Making a 7z is slow because it 
 
 ### Dynamic Island
 
-The progress shows in the notifications of Plasma, and in [Dynamic Island](https://github.com/jvwaldrich0/dynamic-island), which can stop it too. The second is in a pull request, not in a release yet.
+The progress shows in the notifications of Plasma, and in [Dynamic Island](https://github.com/jvwaldrich0/dynamic-island), which can stop it too. The second is in [a pull request](https://github.com/jvwaldrich0/dynamic-island/pull/54), not in a release yet.
 
 ## Not here
 

@@ -219,7 +219,8 @@ void Model::list(const QByteArray &encoding)
         if (raw != m_lister.get())
             return;
         const std::unique_ptr<Job> job = std::move(m_lister);
-        const bool usable = job->result.index && (job->result.error == Fine || !job->result.index->entries.empty());
+        const int error = job->result.error; // what could be read of a damaged one is shown; one over the limits isn't damaged
+        const bool usable = job->result.index && (error == Fine || (error != TooMany && error != Memory && !job->result.index->entries.empty()));
         const QString name = title();
         m_dragged.clear(); // the numbers of its files are others now
         beginResetModel();

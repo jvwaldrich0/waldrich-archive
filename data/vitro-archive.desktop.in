@@ -1,0 +1,17 @@
+# No MimeType on purpose: where no default was chosen, the last one to be installed would become it
+[Desktop Entry]
+Type=Application
+Name=Vitro Archive
+GenericName=Archive manager
+GenericName[es]=Gestor de archivos comprimidos
+GenericName[pt]=Compactador de arquivos
+Comment=Open, extract and make archives
+Comment[es]=Abre, extrae y crea archivos comprimidos
+Comment[pt]=Abra, extraia e crie arquivos compactados
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/vitro-archive %f
+Icon=@APP_ID@
+Terminal=false
+StartupNotify=true
+StartupWMClass=vitro-archive
+Categories=Qt;KDE;Utility;Archiving;Compression;
+Keywords=archive;zip;7z;rar;tar;compress;extract;vitro;compactar;extrair;comprimir;extraer;

@@ -169,6 +169,7 @@ struct Exact {
     bool modes = true;
     qint64 step = 1; // ns
     bool links = true, folderTimes = true, onlyNames = false;
+    QByteArray skip{}; // at the top
 };
 // All that is in a folder, a line for each
 static QStringList picture(const QByteArray &folder, const Exact &exact = {}, const QByteArray &at = {})
@@ -179,7 +180,7 @@ static QStringList picture(const QByteArray &folder, const Exact &exact = {}, co
         return {u"(no folder)"_s};
     while (const dirent *one = readdir(dir)) {
         const QByteArray name = one->d_name;
-        if (name == "." || name == "..")
+        if (name == "." || name == ".." || (at.isEmpty() && name == exact.skip))
             continue;
         const QByteArray path = folder + '/' + name;
         struct stat about;
@@ -394,7 +395,7 @@ class TestArchive : public QObject
         a.before = around(a);
         return a;
     }
-    static QStringList around(const Arena &a) { return picture(a.outer, {.folderTimes = false}).filter(QRegularExpression(u"^(?!chosen)"_s)); }
+    static QStringList around(const Arena &a) { return picture(a.outer, {.folderTimes = false, .skip = "chosen"}); }
 
 private Q_SLOTS:
     void initTestCase()
@@ -722,13 +723,17 @@ private Q_SLOTS:
                 ::rename(away.constData(), name.constData());
             }
         });
+        const auto end = qScopeGuard([&] {
+            stop = true;
+            if (other.joinable())
+                other.join();
+        });
         int files = 0;
         for (int i = 0; i < 25; ++i) {
             Plan plan = extraction(archive, a.target);
             plan.always = i % 2 ? Placer::Replace : Placer::Both;
             files += run(plan).report.files;
-            if (around(a) != before)
-                break;
+            QCOMPARE(around(a), before);
         }
         stop = true;
         other.join();

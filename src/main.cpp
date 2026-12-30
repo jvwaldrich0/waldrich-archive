@@ -21,17 +21,17 @@ int main(int argc, char *argv[])
         return Engine::run();
 
     QApplication app(argc, argv); // the file dialog of KDE is only for programs with widgets
-    app.setOrganizationName(u"vitro-archive"_s);
-    app.setApplicationName(u"vitro-archive"_s);
+    app.setOrganizationName(u"waldrich-archive"_s);
+    app.setApplicationName(u"waldrich-archive"_s);
     app.setApplicationVersion(QStringLiteral(APP_VERSION));
     app.setDesktopFileName(QStringLiteral(APP_ID));
-    app.setApplicationDisplayName(u"Vitro Archive"_s);
+    app.setApplicationDisplayName(u"Archive"_s);
     app.setWindowIcon(QIcon::fromTheme(QStringLiteral(APP_ID), QIcon(u":/icon.svg"_s)));
 
     QTranslator plurals, translator;
-    if (plurals.load(u":/i18n/vitro-archive_en.qm"_s)) // "1 file", "2 files"
+    if (plurals.load(u":/i18n/waldrich-archive_en.qm"_s)) // "1 file", "2 files"
         app.installTranslator(&plurals);
-    if (translator.load(QLocale(), u"vitro-archive"_s, u"_"_s, u":/i18n"_s))
+    if (translator.load(QLocale(), u"waldrich-archive"_s, u"_"_s, u":/i18n"_s))
         app.installTranslator(&translator);
 
     QCommandLineParser parser;
@@ -48,7 +48,7 @@ int main(int argc, char *argv[])
         const QUrl url = given.startsWith("file:"_L1) ? QUrl(given) : QUrl();
         files.append(QDir::cleanPath(QDir::current().absoluteFilePath(url.isLocalFile() ? url.toLocalFile() : given)));
     }
-    Stage::ledger = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + u"/vitro-archive/unfinished"_s;
+    Stage::ledger = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + u"/waldrich-archive/unfinished"_s;
     const QFuture<void> sweep = QtConcurrent::run(&Stage::sweep);
 
     Model archive;
@@ -65,6 +65,6 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.setInitialProperties({{u"archive"_s, QVariant::fromValue(&archive)}, {u"mode"_s, quick ? u"extract"_s : making ? u"compress"_s : QString()}, {u"files"_s, making ? files : QStringList()}});
-    engine.loadFromModule("VitroArchive", "Main");
+    engine.loadFromModule("WaldrichArchive", "Main");
     return engine.rootObjects().isEmpty() ? 1 : app.exec();
 }

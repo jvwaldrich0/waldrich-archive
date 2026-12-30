@@ -5,7 +5,7 @@
 # usage: install.sh [--remove]
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); build=$here/build
-prefix=$HOME/.local; data=${XDG_DATA_HOME:-$prefix/share}; id=io.github.jvwaldrich0.VitroArchive
+prefix=$HOME/.local; data=${XDG_DATA_HOME:-$prefix/share}; id=lu.waldrich.Archive
 desktop=$data/applications/$id.desktop; icon=$data/icons/hicolor/scalable/apps/$id.svg; menus=$data/kio/servicemenus
 
 refresh() { # the menu and the icons, where these tools exist
@@ -14,19 +14,19 @@ refresh() { # the menu and the icons, where these tools exist
 }
 
 if [[ ${1:-} == --remove ]]; then
-    rm -f "$prefix/bin/vitro-archive" "$desktop" "$icon" "$menus/vitro-archive-extract.desktop" "$menus/vitro-archive-compress.desktop"
+    rm -f "$prefix/bin/waldrich-archive" "$desktop" "$icon" "$menus/waldrich-archive-extract.desktop" "$menus/waldrich-archive-compress.desktop"
     refresh
-    echo "Removed. Your archives are as they were; the list of recent ones is still in ${XDG_CONFIG_HOME:-$HOME/.config}/vitro-archive."
+    echo "Removed. Your archives are as they were; the list of recent ones is still in ${XDG_CONFIG_HOME:-$HOME/.config}/waldrich-archive."
     exit
 fi
 
 cmake -S "$here" -B "$build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" > /dev/null
-cmake --build "$build" -j"${JOBS:-$(nproc)}" --target vitro-archive > /dev/null
+cmake --build "$build" -j"${JOBS:-$(nproc)}" --target waldrich-archive > /dev/null
 # install replaces the file instead of writing into it, so an open window goes on
-install -Dm755 "$build/vitro-archive" "$prefix/bin/vitro-archive"
+install -Dm755 "$build/waldrich-archive" "$prefix/bin/waldrich-archive"
 install -Dm644 "$build/$id.desktop" "$desktop"
 install -Dm644 "$here/data/icon.svg" "$icon"
 # the entries in Dolphin; it runs only those that are marked as programs
-for menu in extract compress; do install -Dm755 "$build/menu-$menu.desktop" "$menus/vitro-archive-$menu.desktop"; done
+for menu in extract compress; do install -Dm755 "$build/menu-$menu.desktop" "$menus/waldrich-archive-$menu.desktop"; done
 refresh
-echo "Installed. It is in the applications menu as Vitro Archive."
+echo "Installed. It is in the applications menu as Archive."

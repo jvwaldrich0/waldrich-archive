@@ -455,14 +455,14 @@ private Q_SLOTS:
         QCOMPARE(r.path, to + u"/tree"_s);
         const Exact exact{.step = step};
         QCOMPARE(picture(to + u"/tree"_s, exact), picture(of, exact));
-        QCOMPARE(names(to).filter(u".vitro"_s), QStringList()); // nothing of the work is left
+        QCOMPARE(names(to).filter(u".waldrich"_s), QStringList()); // nothing of the work is left
         // and without a list before
         QCOMPARE(int(run(extraction(archive, fresh(u"round-quick"_s))).error), int(Fine));
         QCOMPARE(picture(at(u"round-quick/tree"_s), exact), picture(of, exact));
         const Job::Result tested = run({.kind = Job::Test, .archive = archive});
         QCOMPARE(int(tested.error), int(Fine));
         QCOMPARE(tested.left, 0);
-        QCOMPARE(names(m_dir.path()).filter(u".vitro"_s), QStringList());
+        QCOMPARE(names(m_dir.path()).filter(u".waldrich"_s), QStringList());
     }
 
     void macNames() // letters and accents apart: a tar keeps them; of the others libarchive makes one letter, and still no file is lost
@@ -621,7 +621,7 @@ private Q_SLOTS:
         QTest::newRow("a file and a folder") << QList<Item>{{"same", "file"}, {"same/in", "2"}} << QStringList() << QStringList{u"same"_s, u"same (2)"_s, u"same/in"_s};
         QTest::newRow("twice") << QList<Item>{{"t", "old"}, {"t", "new"}} << QStringList() << QStringList{u"t"_s};
         QTest::newRow("letters") << QList<Item>{{"README", "1"}, {"readme", "2"}, {"caf\xc3\xa9", "3"}, {"cafe\xcc\x81", "4"}} << QStringList() << QStringList{u"README"_s, u"caf%C3%A9"_s, u"caf%C3%A9 (2)"_s, u"readme"_s};
-        QTest::newRow("strange") << QList<Item>{{"a\nb", "1"}, {"\xff\xfe", "2"}, {"\x1b[31m", "3"}, {" ", "4"}, {"...", "5"}, {"a\\..\\b", "6"}, {"C:/x", "7"}, {".vitro-archive-1", "8"}} << QStringList() << QStringList{u" "_s, u"%1B%5B31m"_s, u"%FF%FE"_s, u"..."_s, u".vitro-archive-1"_s, u"C%3A"_s, u"C%3A/x"_s, u"a%0Ab"_s, u"a%5C..%5Cb"_s};
+        QTest::newRow("strange") << QList<Item>{{"a\nb", "1"}, {"\xff\xfe", "2"}, {"\x1b[31m", "3"}, {" ", "4"}, {"...", "5"}, {"a\\..\\b", "6"}, {"C:/x", "7"}, {".waldrich-archive-1", "8"}} << QStringList() << QStringList{u" "_s, u"%1B%5B31m"_s, u"%FF%FE"_s, u"..."_s, u".waldrich-archive-1"_s, u"C%3A"_s, u"C%3A/x"_s, u"a%0Ab"_s, u"a%5C..%5Cb"_s};
         QTest::newRow("long") << QList<Item>{{QByteArray(256, 'l'), "1"}, {QByteArray("d/").repeated(900) + "x", "2"}, {QByteArray(255, 'k'), "3"}} << QStringList{u"long "_s + QString(256, u'l'), u"long "_s + u"d/"_s.repeated(900) + u'x'} << QStringList{QString(255, u'k')};
         QTest::newRow("the folder itself") << QList<Item>{{"./", {}, Dir, 0777}, {"./a", "1"}, {".", {}, Dir, 0}} << QStringList() << QStringList{u"a"_s};
     }
@@ -998,8 +998,8 @@ private Q_SLOTS:
             } else {
                 save(archive, whole);
             }
-            QCOMPARE(names(to).filter(u".vitro"_s), QStringList());
-            QCOMPARE(names(at(u"cancel"_s)).filter(u".vitro"_s), QStringList());
+            QCOMPARE(names(to).filter(u".waldrich"_s), QStringList());
+            QCOMPARE(names(at(u"cancel"_s)).filter(u".waldrich"_s), QStringList());
             const_cast<QStringList &>(before) = picture(to, {.folderTimes = false});
         }
         QVERIFY2(stopped > 6, qPrintable(QString::number(stopped)));
@@ -1043,10 +1043,10 @@ private Q_SLOTS:
                 const QByteArray now = load(to + u"/tree/"_s + name);
                 QVERIFY2((name == "7"_L1 && now == "old") || QCryptographicHash::hash(now, QCryptographicHash::Sha256) == sums[name], qPrintable(name)); // whole, or not there
             }
-            stages += !QDir(to).entryList({u".vitro-archive-*"_s}, QDir::Dirs | QDir::Hidden).isEmpty();
+            stages += !QDir(to).entryList({u".waldrich-archive-*"_s}, QDir::Dirs | QDir::Hidden).isEmpty();
             const auto left = [&](const QString &folder) {
                 Stage::sweep(); // as the next start does
-                return QDir(folder).entryList({u".vitro-archive-*"_s}, QDir::Dirs | QDir::Hidden);
+                return QDir(folder).entryList({u".waldrich-archive-*"_s}, QDir::Dirs | QDir::Hidden);
             };
             QTRY_COMPARE(left(to), QStringList()); // the helper may still be on its way out
             hit({u"add"_s, archive, of + u"/3"_s}, 20000 + i * 12000);
@@ -1069,22 +1069,22 @@ private Q_SLOTS:
     void sweep()
     {
         const QString top = fresh(u"sweep"_s);
-        const QStringList all{u"precious"_s, u".vitro-archive-used"_s, u".vitro-archive-left"_s, u".vitro-archive-unlisted"_s};
+        const QStringList all{u"precious"_s, u".waldrich-archive-used"_s, u".waldrich-archive-left"_s, u".waldrich-archive-unlisted"_s};
         QByteArray lines = "rubbish\n\n/\n";
         for (const QString &one : all) {
             save(top + u'/' + one + u"/file"_s, "1");
             if (!one.endsWith(u"unlisted"_s))
                 lines += QFile::encodeName(top + u'/' + one) + '\n';
         }
-        ::symlink("precious", QFile::encodeName(top + u"/.vitro-archive-link"_s).constData());
-        const QByteArray away = QFile::encodeName(top) + "/no disk/.vitro-archive-1\n", used = QFile::encodeName(top) + "/.vitro-archive-used";
-        save(Stage::ledger, lines + QFile::encodeName(top) + "/.vitro-archive-link\n" + away.toPercentEncoding("/\n"));
+        ::symlink("precious", QFile::encodeName(top + u"/.waldrich-archive-link"_s).constData());
+        const QByteArray away = QFile::encodeName(top) + "/no disk/.waldrich-archive-1\n", used = QFile::encodeName(top) + "/.waldrich-archive-used";
+        save(Stage::ledger, lines + QFile::encodeName(top) + "/.waldrich-archive-link\n" + away.toPercentEncoding("/\n"));
         const Fd owner(open(used.constData(), O_RDONLY | O_DIRECTORY));
         flock(owner, LOCK_EX);
         Stage::sweep();
-        QCOMPARE(QDir(top).entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot), (QStringList{u".vitro-archive-link"_s, u".vitro-archive-unlisted"_s, u".vitro-archive-used"_s, u"precious"_s}));
+        QCOMPARE(QDir(top).entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot), (QStringList{u".waldrich-archive-link"_s, u".waldrich-archive-unlisted"_s, u".waldrich-archive-used"_s, u"precious"_s}));
         QCOMPARE(load(top + u"/precious/file"_s), "1");
-        QCOMPARE(load(Stage::ledger), used + '\n' + QFile::encodeName(top) + "/.vitro-archive-link\n" + away.toPercentEncoding("/\n"));
+        QCOMPARE(load(Stage::ledger), used + '\n' + QFile::encodeName(top) + "/.waldrich-archive-link\n" + away.toPercentEncoding("/\n"));
         QFile::remove(Stage::ledger);
     }
 
@@ -1227,7 +1227,7 @@ private Q_SLOTS:
         makeArchive(archive, Zip, {{"a", "1"}});
         const QStringList before = around(a);
         for (int mode = 1; mode <= 12; ++mode) {
-            qputenv("VITRO_TEST_HELPER", QByteArray::number(mode) + ' ' + QFile::encodeName(a.outer + u"/outside"_s));
+            qputenv("WALDRICH_TEST_HELPER", QByteArray::number(mode) + ' ' + QFile::encodeName(a.outer + u"/outside"_s));
             const Job::Result listed = list(archive);
             const Job::Result r = run(extraction(archive, a.target), [](const Question &) { return Answer{.yes = true, .choice = Placer::Replace, .all = true}; });
             const Job::Result tested = run({.kind = Job::Test, .archive = archive});
@@ -1237,7 +1237,7 @@ private Q_SLOTS:
             for (const QString &one : picture(a.target))
                 QVERIFY2(!one.contains(u"special"_s) && !one.contains(u"->"_s), qPrintable(one));
         }
-        qunsetenv("VITRO_TEST_HELPER");
+        qunsetenv("WALDRICH_TEST_HELPER");
     }
 
     // Changing
@@ -1309,7 +1309,7 @@ private Q_SLOTS:
         QVERIFY(changed);
         QVERIFY(r.error != Fine);
         QCOMPARE(load(archive), whole + "more");
-        QCOMPARE(names(top).filter(u".vitro"_s), QStringList());
+        QCOMPARE(names(top).filter(u".waldrich"_s), QStringList());
     }
 
     void editLinks() // the data of a file that goes stays with the hard links to it
@@ -1789,7 +1789,7 @@ static int probe(char *argv[]) // what is the helper still able to do?
 int main(int argc, char *argv[])
 {
     if (argc == 2 && !qstrcmp(argv[1], "--engine"))
-        return qEnvironmentVariableIsSet("VITRO_TEST_HELPER") ? hostileHelper(qgetenv("VITRO_TEST_HELPER")) : Engine::run();
+        return qEnvironmentVariableIsSet("WALDRICH_TEST_HELPER") ? hostileHelper(qgetenv("WALDRICH_TEST_HELPER")) : Engine::run();
     if (argc == 4 && !qstrcmp(argv[1], "--probe"))
         return probe(argv);
     if (argc > 4 && !qstrcmp(argv[1], "--job")) {
@@ -1800,7 +1800,7 @@ int main(int argc, char *argv[])
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QStandardPaths::setTestModeEnabled(true);
     QApplication app(argc, argv);
-    app.setOrganizationName(u"vitro-archive-test"_s);
+    app.setOrganizationName(u"waldrich-archive-test"_s);
     TestArchive test;
     return QTest::qExec(&test, argc, argv);
 }

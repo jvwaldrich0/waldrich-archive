@@ -3,7 +3,7 @@ Type=Service
 X-KDE-ServiceTypes=KonqPopupMenu/Plugin
 X-KDE-Protocols=file
 MimeType=all/all;
-X-KDE-Submenu=Vitro Archive
+X-KDE-Submenu=Archive
 Icon=@APP_ID@
 Actions=compress;
 
@@ -12,4 +12,4 @@ Name=Compress…
 Name[es]=Comprimir…
 Name[pt]=Compactar…
 Icon=archive-insert
-Exec=@CMAKE_INSTALL_FULL_BINDIR@/vitro-archive --compress %F
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/waldrich-archive --compress %F

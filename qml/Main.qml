@@ -20,7 +20,7 @@ Window {
 
     flags: Qt.Window | Qt.FramelessWindowHint
     color: "transparent"
-    title: (quick ? view.names[archive.task] ?? "" : some ? archive.title : "") + (quick || some ? " — " : "") + "Vitro Archive"
+    title: (quick ? view.names[archive.task] ?? "" : some ? archive.title : "") + (quick || some ? " — " : "") + "Archive"
     visible: mode !== "extract" || late || sheetOpen || verdict !== ""
     width: quick ? 520 : 940
     height: quick ? 460 : 660
@@ -285,7 +285,7 @@ Window {
         width: Math.min(implicitWidth, room)
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideMiddle
-        text: window.some && !window.quick ? window.archive.title : "Vitro Archive"
+        text: window.some && !window.quick ? window.archive.title : "Archive"
         textFormat: Text.PlainText
         color: Theme.text
         font { pixelSize: 13; weight: Font.DemiBold }

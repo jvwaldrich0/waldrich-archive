@@ -2,7 +2,7 @@
 
 <img src="data/icon.svg" alt="" width="96">
 
-# Vitro Archive
+# Waldrich Archive
 
 **Opens, extracts and makes archives without ever writing over a file of yours, in dark and light glass, for KDE Plasma 6.**
 
@@ -52,7 +52,7 @@ The tests make archives that try each of these.
 
 Measured against Ark 26.12, one after the other in the same virtual screen, without a graphics card, with files in memory. Seconds; the lower the better:
 
-| | Vitro Archive | Ark |
+| | Waldrich Archive | Ark |
 |---|---|---|
 | Start, to the list of a small zip | 0.15 | 0.16 |
 | A zip of 200,000 files | **0.65** | 1.4 |
@@ -80,12 +80,12 @@ The archives are within 3% of the size of Ark's. 1.5 million files are listed in
 - In a zip or 7z, an accent that is stored apart from its letter (as macOS does) comes out joined to it. A tar keeps the name byte for byte.
 - Setuid, setgid and sticky bits are always dropped.
 - **Your default app stays as it is**, see [Install](#install).
-- The list of recent archives is in `~/.config/vitro-archive`. "Forget these" in that list empties it.
-- From a terminal: `vitro-archive --extract-here a.zip`, `--extract-to folder a.zip` and `--compress files…`.
+- The list of recent archives is in `~/.config/waldrich-archive`. "Forget these" in that list empties it.
+- From a terminal: `waldrich-archive --extract-here a.zip`, `--extract-to folder a.zip` and `--compress files…`.
 
-### Dynamic Island
+### Waldrich Island
 
-The progress shows in the notifications of Plasma, and in [Dynamic Island](https://github.com/jvwaldrich0/dynamic-island), which can stop it too. The second is in [a pull request](https://github.com/jvwaldrich0/dynamic-island/pull/54), not in a release yet.
+The progress shows in the notifications of Plasma, and in [Waldrich Island](https://github.com/jvwaldrich0/waldrich-island), which can stop it too. The second is in [a pull request](https://github.com/jvwaldrich0/waldrich-island/pull/54), not in a release yet.
 
 ## Not here
 
@@ -97,15 +97,15 @@ You need Qt 6.9 or later, KWindowSystem 6, libarchive 3.7, Linux 5.13 or later w
 
 ```sh
 sudo pacman -S --needed base-devel git cmake qt6-declarative qt6-svg qt6-tools kwindowsystem libarchive
-git clone https://github.com/jvwaldrich0/vitro-archive
-cd vitro-archive
+git clone https://github.com/jvwaldrich0/waldrich-archive
+cd waldrich-archive
 ./install.sh
 ```
 
 It installs for your user only, in `~/.local`. **What opens your archives stays as it is.** So that this is true even where no default was ever chosen, the app doesn't announce itself for any type: use its entries in the menu of Dolphin, or open archives from its window or by dragging. To make it the default for zip:
 
 ```sh
-xdg-mime default io.github.jvwaldrich0.VitroArchive.desktop application/zip
+xdg-mime default lu.waldrich.Archive.desktop application/zip
 ```
 
 `./install.sh --remove` takes it out, with its menu entries, and leaves the list of recent archives.

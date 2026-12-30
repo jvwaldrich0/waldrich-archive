@@ -144,7 +144,7 @@ Job::Told Job::talk(const Request &request, int archive, int out, int folder, In
         for (const auto &[from, to] : {std::pair<int, int>(theirs, Talk), std::pair<int, int>(a, Wire::Archive), std::pair<int, int>(o, Out), std::pair<int, int>(f, Folder)})
             if (from >= 0)
                 posix_spawn_file_actions_adddup2(&actions, from, to);
-        char name[] = "vitro-archive", flag[] = "--engine";
+        char name[] = "waldrich-archive", flag[] = "--engine";
         char *arguments[] = {name, flag, nullptr};
         if (posix_spawn(&pid, "/proc/self/exe", &actions, nullptr, arguments, environ))
             pid = 0;

@@ -50,7 +50,7 @@ static void changeLedger(const std::function<void(QList<QByteArray> &)> &change,
         then();
 }
 
-static const QByteArray mark = ".vitro-archive-";
+static const QByteArray mark = ".waldrich-archive-";
 
 Stage::Stage(int folder, const QByteArray &path)
     : m_parent(fcntl(folder, F_DUPFD_CLOEXEC, 10))

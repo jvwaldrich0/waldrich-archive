@@ -1656,11 +1656,11 @@ private Q_SLOTS:
         QTest::qWait(300);
         tracker.progress(50, 200);
         QTRY_COMPARE(view.all.value(u"percent"_s).toInt(), 25);
-        QCOMPARE(view.all.value(u"vitroJob"_s).toString(), u"extract"_s);
+        QCOMPARE(view.all.value(u"waldrichJob"_s).toString(), u"extract"_s);
         // the view of Plasma, and who only listens
         Q_EMIT view.cancelRequested();
         QTRY_COMPARE(cancelled.size(), 1);
-        auto call = QDBusMessage::createMethodCall(bus.baseService(), view.all.value(u"vitroCancel"_s).toString(), u"io.github.jvwaldrich0.Vitro.Job"_s, u"Cancel"_s);
+        auto call = QDBusMessage::createMethodCall(bus.baseService(), view.all.value(u"waldrichCancel"_s).toString(), u"lu.waldrich.Job"_s, u"Cancel"_s);
         QCOMPARE(bus.call(call).type(), QDBusMessage::ReplyMessage);
         QCOMPARE(cancelled.size(), 2);
         tracker.finish(0, {}, u"/b/a"_s);

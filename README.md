@@ -83,9 +83,9 @@ The archives are within 3% of the size of Ark's. 1.5 million files are listed in
 - The list of recent archives is in `~/.config/waldrich-archive`. "Forget these" in that list empties it.
 - From a terminal: `waldrich-archive --extract-here a.zip`, `--extract-to folder a.zip` and `--compress files…`.
 
-### Dynamic Island
+### Waldrich Island
 
-The progress shows in the notifications of Plasma, and in [Dynamic Island](https://github.com/jvwaldrich0/dynamic-island), which can stop it too. The second is in [a pull request](https://github.com/jvwaldrich0/dynamic-island/pull/54), not in a release yet.
+The progress shows in the notifications of Plasma, and in [Waldrich Island](https://github.com/jvwaldrich0/waldrich-island), which can stop it too. The second is in [a pull request](https://github.com/jvwaldrich0/waldrich-island/pull/54), not in a release yet.
 
 ## Not here
 

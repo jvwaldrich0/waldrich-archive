@@ -7,7 +7,7 @@ Item {
     required property var archive
     readonly property bool measured: archive.done >= 0
     readonly property var names: ({ extract: qsTr("Extracting"), open: qsTr("Opening"), test: qsTr("Testing"), create: qsTr("Compressing"), add: qsTr("Adding"), remove: qsTr("Deleting") })
-    implicitHeight: 58
+    implicitHeight: Theme.px(58)
     Accessible.role: Accessible.ProgressBar
     Accessible.name: title.text
     function rest(seconds) {
@@ -16,25 +16,25 @@ Item {
     Text {
         id: title
         x: 16
-        y: 11
-        width: parent.width - 32 - 34 - state.width
+        y: Theme.px(11)
+        width: parent.width - 38 - Theme.px(28) - state.width
         elide: Text.ElideMiddle
         text: (view.names[view.archive.task] ?? "") + " " + view.archive.about + (view.archive.waiting ? "  " + qsTr("(%n more)", "", view.archive.waiting) : "")
         textFormat: Text.PlainText
         color: Theme.text
-        font { pixelSize: 13; weight: Font.Medium }
+        font { pixelSize: Theme.px(13); weight: Font.Medium }
     }
     Text {
         id: state
-        anchors { right: parent.right; rightMargin: 52; baseline: title.baseline }
+        anchors { right: parent.right; rightMargin: 24 + Theme.px(28); baseline: title.baseline }
         text: [view.measured ? Math.floor(view.archive.done * 100) + " %" : "", view.rest(view.archive.left)].filter(x => x).join("  ·  ")
         color: Theme.dim
-        font { pixelSize: 12; features: ({ "tnum": 1 }) }
+        font { pixelSize: Theme.px(12); features: ({ "tnum": 1 }) }
     }
     Rectangle {
         id: track
-        anchors { left: parent.left; leftMargin: 16; right: parent.right; rightMargin: 52 }
-        y: 38
+        anchors { left: parent.left; leftMargin: 16; right: parent.right; rightMargin: 24 + Theme.px(28) }
+        y: Theme.px(38)
         height: 6
         radius: 3
         color: Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.1)

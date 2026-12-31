@@ -11,6 +11,7 @@ endif()
 
 find_package(Qt6 6.9 REQUIRED COMPONENTS Quick Svg DBus Concurrent Widgets LinguistTools)
 find_package(Qt6 OPTIONAL_COMPONENTS Test)
+find_package(KF6Config REQUIRED)
 find_package(KF6WindowSystem REQUIRED)
 find_package(LibArchive 3.7 REQUIRED)
 include(GNUInstallDirs)
@@ -20,11 +21,11 @@ file(GLOB QML_FILES RELATIVE ${CMAKE_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set(CORE src/wire.h src/request.h src/engine.h src/engine.cpp src/names.h src/names.cpp src/index.h src/index.cpp src/place.h src/place.cpp
     src/job.h src/job.cpp src/tracker.h src/tracker.cpp src/model.h src/model.cpp)
-set(LIBS Qt6::Quick Qt6::Svg Qt6::DBus Qt6::Concurrent Qt6::Widgets KF6::WindowSystem LibArchive::LibArchive)
+set(LIBS Qt6::Quick Qt6::Svg Qt6::DBus Qt6::Concurrent Qt6::Widgets KF6::ConfigCore KF6::WindowSystem LibArchive::LibArchive)
 
 qt_add_executable(waldrich-archive src/main.cpp)
 qt_add_qml_module(waldrich-archive URI WaldrichArchive
-    SOURCES ${CORE} src/frame.h src/frame.cpp src/mark.h src/mark.cpp
+    SOURCES ${CORE} src/desktop.h src/desktop.cpp src/frame.h src/frame.cpp src/mark.h src/mark.cpp
     QML_FILES ${QML_FILES})
 target_include_directories(waldrich-archive PRIVATE src)
 target_compile_definitions(waldrich-archive PRIVATE APP_ID="${APP_ID}" APP_VERSION="${PROJECT_VERSION}")
@@ -42,6 +43,11 @@ if(TARGET Qt6::Test)
     target_link_libraries(tst_archive PRIVATE ${LIBS} Qt6::Test z)
     add_test(NAME archive COMMAND tst_archive)
     set_tests_properties(archive PROPERTIES TIMEOUT 240 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    qt_add_executable(tst_look EXCLUDE_FROM_ALL tests/tst_look.cpp src/desktop.h src/desktop.cpp)
+    target_include_directories(tst_look PRIVATE src)
+    target_compile_options(tst_look PRIVATE -Wall -Wextra)
+    target_link_libraries(tst_look PRIVATE Qt6::Gui Qt6::Qml Qt6::Test KF6::ConfigCore)
+    add_test(NAME look COMMAND dbus-run-session -- $<TARGET_FILE:tst_look>) # on a bus of its own, away from the desktop
 endif()
 
 configure_file(data/waldrich-archive.desktop.in ${APP_ID}.desktop @ONLY)

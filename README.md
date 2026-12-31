@@ -81,6 +81,7 @@ The archives are within 3% of the size of Ark's. 1.5 million files are listed in
 - Setuid, setgid and sticky bits are always dropped.
 - **Your default app stays as it is**, see [Install](#install).
 - The list of recent archives is in `~/.config/waldrich-archive`. "Forget these" in that list empties it.
+- **Recent archives are found in Plasma's search**, by name, and in what else follows the [protocol of Waldrich](https://github.com/jvwaldrich0/waldrich/blob/main/docs/protocol.md). The window doesn't have to be open: a process without one answers, and ends 10 seconds after the last question. It reads only the list, never the files. "Don't remember any" in that list turns it off, and with it these results.
 - From a terminal: `waldrich-archive --extract-here a.zip`, `--extract-to folder a.zip` and `--compress files…`.
 
 ### Waldrich Island
@@ -137,7 +138,7 @@ Early, and developed on one machine: Arch Linux, Plasma 6.7, Qt 6.12, libarchive
 - What it makes was read back by Ark, bsdtar, unzip, tar and Python, and the other way around.
 - Not tried: a real network folder or USB stick, archives of many gigabytes, a real graphics card, a screen reader.
 
-The interface is in English, Portuguese and Spanish; the languages are in `i18n/`. To run the tests: `cmake --build build --target tst_archive && ctest --test-dir build`.
+The interface is in English, Portuguese and Spanish; the languages are in `i18n/`. To run the tests: `cmake --build build --target waldrich-archive tst_archive tst_look tst_answers && ctest --test-dir build`. `tst_answers` is there when KRunner is.
 
 ## License
 

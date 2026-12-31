@@ -14,6 +14,7 @@
 #include <QJsonObject>
 #include <QProcess>
 #include <QRandomGenerator>
+#include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -1615,6 +1616,19 @@ private Q_SLOTS:
         archive.openPath(at(u"no"_s));
         QTRY_VERIFY(!archive.loading());
         QVERIFY(!archive.some());
+        // the recent ones
+        const auto recent = [] { return QSettings().value(u"recent"_s).toStringList(); };
+        QCOMPARE(recent().value(0), path);
+        QCOMPARE(QSettings().value(u"recentTimes"_s).toStringList().size(), recent().size());
+        archive.setRemembers(false); // what was there is forgotten too
+        archive.openPath(path);
+        QTRY_VERIFY(archive.some());
+        QVERIFY(recent().isEmpty() && !QSettings().contains(u"recentTimes"_s));
+        archive.setRemembers(true);
+        archive.reload();
+        QTRY_COMPARE(recent(), QStringList{path});
+        archive.forgetRecent();
+        QVERIFY(recent().isEmpty());
     }
 
     void quickLine() // several archives, one after the other

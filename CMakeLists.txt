@@ -11,6 +11,7 @@ endif()
 
 find_package(Qt6 6.9 REQUIRED COMPONENTS Quick Svg DBus Concurrent Widgets LinguistTools)
 find_package(Qt6 OPTIONAL_COMPONENTS Test)
+find_package(KF6Runner QUIET) # only for a test
 find_package(KF6Config REQUIRED)
 find_package(KF6WindowSystem REQUIRED)
 find_package(LibArchive 3.7 REQUIRED)
@@ -25,7 +26,7 @@ set(LIBS Qt6::Quick Qt6::Svg Qt6::DBus Qt6::Concurrent Qt6::Widgets KF6::ConfigC
 
 qt_add_executable(waldrich-archive src/main.cpp)
 qt_add_qml_module(waldrich-archive URI WaldrichArchive
-    SOURCES ${CORE} src/desktop.h src/desktop.cpp src/frame.h src/frame.cpp src/mark.h src/mark.cpp
+    SOURCES ${CORE} src/answers.h src/answers.cpp src/recent.h src/recent.cpp src/desktop.h src/desktop.cpp src/frame.h src/frame.cpp src/mark.h src/mark.cpp
     QML_FILES ${QML_FILES})
 target_include_directories(waldrich-archive PRIVATE src)
 target_compile_definitions(waldrich-archive PRIVATE APP_ID="${APP_ID}" APP_VERSION="${PROJECT_VERSION}")
@@ -48,13 +49,25 @@ if(TARGET Qt6::Test)
     target_compile_options(tst_look PRIVATE -Wall -Wextra)
     target_link_libraries(tst_look PRIVATE Qt6::Gui Qt6::Qml Qt6::Test KF6::ConfigCore)
     add_test(NAME look COMMAND dbus-run-session -- $<TARGET_FILE:tst_look>) # on a bus of its own, away from the desktop
+    if(TARGET KF6::Runner)
+        qt_add_executable(tst_answers EXCLUDE_FROM_ALL tests/tst_answers.cpp src/answers.h)
+        target_include_directories(tst_answers PRIVATE src)
+        target_compile_definitions(tst_answers PRIVATE BUILD_DIR="${CMAKE_BINARY_DIR}" BIN_DIR="${CMAKE_INSTALL_FULL_BINDIR}")
+        target_compile_options(tst_answers PRIVATE -Wall -Wextra)
+        target_link_libraries(tst_answers PRIVATE Qt6::DBus Qt6::Gui Qt6::Test KF6::Runner)
+        add_test(NAME answers COMMAND tst_answers)
+    endif()
 endif()
 
 configure_file(data/waldrich-archive.desktop.in ${APP_ID}.desktop @ONLY)
 configure_file(data/menu-extract.desktop.in menu-extract.desktop @ONLY)
 configure_file(data/menu-compress.desktop.in menu-compress.desktop @ONLY)
+configure_file(data/dbus-search.in ${APP_ID}.Search.service @ONLY)
+configure_file(data/krunner.desktop.in krunner/${APP_ID}.desktop @ONLY)
 install(TARGETS waldrich-archive)
 install(FILES ${CMAKE_BINARY_DIR}/${APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES ${CMAKE_BINARY_DIR}/${APP_ID}.Search.service DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
+install(FILES ${CMAKE_BINARY_DIR}/krunner/${APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/krunner/dbusplugins)
 install(PROGRAMS ${CMAKE_BINARY_DIR}/menu-extract.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/kio/servicemenus RENAME waldrich-archive-extract.desktop)
 install(PROGRAMS ${CMAKE_BINARY_DIR}/menu-compress.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/kio/servicemenus RENAME waldrich-archive-compress.desktop)
 install(FILES data/icon.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps RENAME ${APP_ID}.svg)

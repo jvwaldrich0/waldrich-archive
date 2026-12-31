@@ -5,6 +5,7 @@
 
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
 #include <QDrag>
@@ -48,8 +49,8 @@ private:
 
 Model::Model(QObject *parent)
     : QAbstractListModel(parent)
-    , m_recent(QSettings().value("recent"_L1).toStringList())
 {
+    readRecent();
     m_threads.setMaxThreadCount(1);
 }
 
@@ -242,9 +243,10 @@ void Model::list(const QByteArray &encoding)
             show(m_node);
         } else {
             m_path.clear();
-            if (job->result.error == Missing && m_recent.removeAll(job->plan.archive)) {
-                QSettings().setValue("recent"_L1, m_recent);
-                Q_EMIT recentChanged();
+            if (job->result.error == Missing) {
+                readRecent();
+                if (m_recent.removeAll(job->plan.archive))
+                    keepRecent();
             }
         }
         Q_EMIT loadingChanged();
@@ -704,20 +706,56 @@ void Model::dragOut(QQuickItem *from)
 
 void Model::remember(const QString &path)
 {
-    if (m_recent.value(0) == path)
+    if (!remembers())
         return;
+    readRecent();
     m_recent.removeAll(path);
     m_recent.prepend(path);
     m_recent = m_recent.first(qMin<qsizetype>(12, m_recent.size()));
-    QSettings().setValue("recent"_L1, m_recent);
+    m_times.insert(path, QDateTime::currentSecsSinceEpoch());
+    keepRecent();
+}
+
+// Before each change: another window may have added to them, or forgotten them.
+void Model::readRecent()
+{
+    const QSettings settings;
+    m_recent = settings.value("recent"_L1).toStringList();
+    const QStringList times = settings.value("recentTimes"_L1).toStringList();
+    for (int i = 0; i < m_recent.size(); ++i)
+        m_times.insert(m_recent[i], times.value(i).toLongLong());
+}
+
+void Model::keepRecent()
+{
+    QStringList times;
+    for (const QString &path : std::as_const(m_recent))
+        times << QString::number(m_times.value(path));
+    QSettings settings;
+    settings.setValue("recent"_L1, m_recent);
+    settings.setValue("recentTimes"_L1, times);
     Q_EMIT recentChanged();
 }
 
 void Model::forgetRecent()
 {
     m_recent.clear();
-    QSettings().remove("recent"_L1);
+    m_times.clear();
+    QSettings settings;
+    settings.remove("recent"_L1);
+    settings.remove("recentTimes"_L1);
     Q_EMIT recentChanged();
+}
+
+bool Model::remembers() const
+{
+    return QSettings().value("remember"_L1, true).toBool();
+}
+
+void Model::setRemembers(bool on)
+{
+    QSettings().setValue("remember"_L1, on);
+    on ? Q_EMIT recentChanged() : forgetRecent();
 }
 
 void Model::showFolder(const QString &path) const

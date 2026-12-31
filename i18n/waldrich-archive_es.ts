@@ -747,6 +747,11 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="153"/>
+        <source>Remember recent archives</source>
+        <translation>Recordar los archivos recientes</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="153"/>
         <source>Recent…</source>
         <translation>Recientes…</translation>
     </message>
@@ -815,6 +820,11 @@
         <location filename="../qml/Main.qml" line="176"/>
         <source>Forget these</source>
         <translation>Olvidar estos</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="176"/>
+        <source>Don&apos;t remember any</source>
+        <translation>No recordar ninguno</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="176"/>

@@ -46,6 +46,7 @@ class Model : public QAbstractListModel
     Q_PROPERTY(qreal done MEMBER m_done NOTIFY progressed) // 0 to 1, -1 when it isn't known
     Q_PROPERTY(qreal left MEMBER m_left NOTIFY progressed) // seconds, or -1
     Q_PROPERTY(QStringList recent MEMBER m_recent NOTIFY recentChanged)
+    Q_PROPERTY(bool remembers READ remembers WRITE setRemembers NOTIFY recentChanged) // the recent ones, which the search of the desktop finds too
     Q_PROPERTY(int waiting READ waiting NOTIFY busyChanged) // archives after this one
 
 public:
@@ -101,6 +102,8 @@ public:
     Q_INVOKABLE void showFolder(const QString &path) const;
     Q_INVOKABLE void openFolder(const QString &path) const;
     Q_INVOKABLE void forgetRecent();
+    bool remembers() const;
+    void setRemembers(bool on);
     Q_INVOKABLE QString folder() const; // where the archive is
     Q_INVOKABLE QString suggest(const QStringList &files) const; // a name for the new archive
     Q_INVOKABLE bool exists(const QString &path) const;
@@ -137,6 +140,8 @@ private:
     void end();
     void nextInLine();
     void remember(const QString &path);
+    void readRecent();
+    void keepRecent();
     QList<int> pickedNodes() const;
     void tally(); // after the choice changed
     Job::Plan planFor(Job::Kind kind) const;
@@ -153,6 +158,7 @@ private:
     qint64 m_pickedWeight = 0;
     QByteArray m_password; // of this archive, after it worked
     QStringList m_recent;
+    QHash<QString, qint64> m_times; // of the recent ones
     std::unique_ptr<Job> m_lister, m_job;
     std::unique_ptr<Tracker> m_tracker;
     QString m_task, m_about;

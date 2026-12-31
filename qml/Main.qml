@@ -150,7 +150,7 @@ Window {
         run([
             { name: qsTr("Open…"), symbol: "Ctrl+O", glyph: "folder-open", act: () => openDialog() },
             { name: qsTr("New archive…"), symbol: "Ctrl+N", glyph: "archive", act: () => Qt.callLater(newMenu, at) },
-            { name: qsTr("Recent…"), symbol: "Ctrl+R", glyph: "history", off: !archive.recent.length, act: () => Qt.callLater(recentMenu, at) },
+            !archive.remembers ? { name: qsTr("Remember recent archives"), glyph: "history", act: () => archive.remembers = true } : { name: qsTr("Recent…"), symbol: "Ctrl+R", glyph: "history", off: !archive.recent.length, act: () => Qt.callLater(recentMenu, at) },
             { name: qsTr("Extract…"), symbol: "Ctrl+E", glyph: "unarchive", line: true, off: !some, act: () => extraction.show() },
             { name: qsTr("Add files…"), symbol: "Ctrl+Shift+A", glyph: "add", off: !archive.editable, act: () => Qt.callLater(addMenu, at) },
             { name: qsTr("Delete from the archive…"), symbol: qsTr("Del"), glyph: "delete", off: !archive.editable || !archive.picked, act: () => askDelete() },
@@ -173,7 +173,7 @@ Window {
     }
     function recentMenu(at) {
         const all = archive.recent;
-        picker.show(all.map(p => ({ name: p.split("/").pop(), symbol: p.split("/").slice(-2, -1)[0] })).concat([{ name: qsTr("Forget these"), glyph: "delete", line: true }]), -1, i => i < all.length ? archive.openPath(all[i]) : archive.forgetRecent(), at, qsTr("Recent archives"));
+        picker.show(all.map(p => ({ name: p.split("/").pop(), symbol: p.split("/").slice(-2, -1)[0] })).concat([{ name: qsTr("Forget these"), glyph: "delete", line: true }, { name: qsTr("Don't remember any"), glyph: "close" }]), -1, i => i < all.length ? archive.openPath(all[i]) : i === all.length ? archive.forgetRecent() : archive.remembers = false, at, qsTr("Recent archives"));
     }
 
     onSheetOpenChanged: if (!sheetOpen) Qt.callLater(() => { if (!sheetOpen && !searching) list.forceActiveFocus(); })

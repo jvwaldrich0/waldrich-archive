@@ -8,7 +8,7 @@ Sheet {
     property var about: ({})
     glyph: "warning"
     tint: Theme.warning
-    cardWidth: 480
+    cardWidth: Theme.px(480)
     title: about.inside ? qsTr("The archive has this file already") : qsTr("This file is there already")
     subtitle: about.name ?? ""
     first: both
@@ -29,12 +29,12 @@ Sheet {
         property real time
         property bool newer
         width: (parent.width - 10) / 2
-        height: 66
+        height: Theme.px(66)
         radius: 12
         color: Theme.action
-        Text { x: 12; y: 9; text: parent.head; color: Theme.dim; font.pixelSize: 11 }
-        Text { x: 12; y: 25; width: parent.width - 24; elide: Text.ElideRight; text: parent.size < 0 ? qsTr("Folder") : sheet.archive.size(parent.size); color: Theme.text; font.pixelSize: 13 }
-        Text { x: 12; y: 43; width: parent.width - 24; elide: Text.ElideRight; text: sheet.archive.date(parent.time) + (parent.newer ? "  " + qsTr("newer") : ""); color: parent.newer ? Theme.good : Theme.dim; font.pixelSize: 12 }
+        Text { x: 12; y: Theme.px(9); text: parent.head; color: Theme.dim; font.pixelSize: Theme.px(11) }
+        Text { x: 12; y: Theme.px(25); width: parent.width - 24; elide: Text.ElideRight; text: parent.size < 0 ? qsTr("Folder") : sheet.archive.size(parent.size); color: Theme.text; font.pixelSize: Theme.px(13) }
+        Text { x: 12; y: Theme.px(43); width: parent.width - 24; elide: Text.ElideRight; text: sheet.archive.date(parent.time) + (parent.newer ? "  " + qsTr("newer") : ""); color: parent.newer ? Theme.good : Theme.dim; font.pixelSize: Theme.px(12) }
     }
     Row {
         width: parent.width

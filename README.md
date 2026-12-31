@@ -93,10 +93,10 @@ Compression levels, archives in several parts, making rar, encrypting 7z, commen
 
 ## Install
 
-You need Qt 6.9 or later, KWindowSystem 6, libarchive 3.7, Linux 5.13 or later with Landlock, CMake and a C++20 compiler. On Arch Linux:
+You need Qt 6.9 or later, KConfig 6, KWindowSystem 6, libarchive 3.7, Linux 5.13 or later with Landlock, CMake and a C++20 compiler. On Arch Linux:
 
 ```sh
-sudo pacman -S --needed base-devel git cmake qt6-declarative qt6-svg qt6-tools kwindowsystem libarchive
+sudo pacman -S --needed base-devel git cmake qt6-declarative qt6-svg qt6-tools kconfig kwindowsystem libarchive
 git clone https://github.com/jvwaldrich0/waldrich-archive
 cd waldrich-archive
 ./install.sh

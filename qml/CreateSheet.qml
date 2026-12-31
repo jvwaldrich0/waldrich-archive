@@ -13,7 +13,7 @@ Sheet {
     glyph: "archive"
     title: qsTr("New archive")
     subtitle: qsTr("%n item(s)", "", files.length) + ": " + files.slice(0, 20).map(f => f.split("/").pop()).join(", ")
-    cardWidth: 480
+    cardWidth: Theme.px(480)
     first: name.input
     function show(list) {
         files = list;
@@ -48,11 +48,11 @@ Sheet {
         width: parent.width
         wrapMode: Text.Wrap
         color: Theme.dim
-        font.pixelSize: 12
+        font.pixelSize: Theme.px(12)
         text: ({ zip: qsTr("Opens everywhere, and can have a password."), "7z": qsTr("Small, for Windows and Linux. No password from here."), "tar.zst": qsTr("The fastest. For Linux: it keeps permissions and links."), "tar.xz": qsTr("Among the smallest, and slow. For Linux: it keeps permissions and links."), "tar.gz": qsTr("For any Linux, old ones too. It keeps permissions and links."), tar: qsTr("Not compressed: everything in one file.") })[sheet.format]
     }
     Place { id: place; archive: sheet.archive; title: qsTr("Save in") }
-    Text { visible: sheet.open && !sheet.archive.canWrite(place.path); width: parent.width; wrapMode: Text.Wrap; text: qsTr("Nothing can be written in this folder. Choose another one."); color: Theme.warning; font.pixelSize: 12 }
+    Text { visible: sheet.open && !sheet.archive.canWrite(place.path); width: parent.width; wrapMode: Text.Wrap; text: qsTr("Nothing can be written in this folder. Choose another one."); color: Theme.warning; font.pixelSize: Theme.px(12) }
     Field { visible: sheet.format === "zip"; text: qsTr("Password"); note: qsTr("AES-256. The names of the files stay visible to everyone."); Toggle { id: secret; label: parent.parent.text; onToggled: on => { secret.on = on; if (on) word.input.forceActiveFocus(); } } }
     TextBox {
         id: word
@@ -61,7 +61,7 @@ Sheet {
         width: parent.width
         secret: !seen
         hint: qsTr("Without it nobody opens the files, not even you")
-        room: 34
+        room: 6 + Theme.px(28)
         onAccepted: sheet.run()
         GlyphButton { anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } glyph: word.seen ? "visibility-off" : "visibility"; label: word.seen ? qsTr("Hide") : qsTr("Show"); onClicked: word.seen = !word.seen }
     }

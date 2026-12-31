@@ -6,8 +6,8 @@ Item {
     id: files
     required property var app
     readonly property var archive: app.archive
-    readonly property bool dates: width > 520
-    readonly property bool sizes: width > 330
+    readonly property bool dates: width > Theme.px(520)
+    readonly property bool sizes: width > Theme.px(330)
     property string typed
     signal menuAsked(point at)
 
@@ -38,7 +38,7 @@ Item {
     }
     Timer { id: pause; interval: 900; onTriggered: files.typed = "" }
     Keys.onPressed: event => {
-        const page = Math.max(1, Math.floor(list.height / 34) - 1), at = list.currentIndex, plain = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
+        const page = Math.max(1, Math.floor(list.height / Theme.px(34)) - 1), at = list.currentIndex, plain = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
         event.accepted = true;
         if (event.modifiers & Qt.AltModifier)
             event.accepted = false;
@@ -59,7 +59,7 @@ Item {
         else if (event.key === Qt.Key_Space && typed === "" && at >= 0)
             archive.pick(at, "turn");
         else if (event.key === Qt.Key_Menu && at >= 0)
-            menuAsked(mapToItem(null, 60, head.height + (at + 1) * 34 - list.contentY));
+            menuAsked(mapToItem(null, 60, head.height + (at + 1) * Theme.px(34) - list.contentY));
         else if (plain && event.text.length === 1 && event.text >= " ") { // the start of a name
             typed += event.text;
             pause.restart();
@@ -89,7 +89,7 @@ Item {
         property string text
         property bool atRight: false
         readonly property bool on: files.archive.sort === key
-        height: 28
+        height: Theme.px(28)
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("Sort by: %1").arg(text)
@@ -101,19 +101,19 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             x: title.atRight ? parent.width - width : 0
             spacing: 4
-            Text { text: title.text; color: title.on || touch.containsMouse ? Theme.text : Theme.dim; font { pixelSize: 11; weight: Font.Medium } }
-            Glyph { anchors.verticalCenter: parent.verticalCenter; visible: title.on; size: 12; name: files.archive.down ? "arrow-upward" : "arrow-downward"; color: Theme.dim }
+            Text { text: title.text; color: title.on || touch.containsMouse ? Theme.text : Theme.dim; font { pixelSize: Theme.px(11); weight: Font.Medium } }
+            Glyph { anchors.verticalCenter: parent.verticalCenter; visible: title.on; size: Theme.px(12); name: files.archive.down ? "arrow-upward" : "arrow-downward"; color: Theme.dim }
         }
         MouseArea { id: touch; anchors.fill: parent; hoverEnabled: true; onClicked: files.archive.sortBy(title.key) }
     }
     Item {
         id: head
         width: parent.width
-        height: 30
-        Head { x: 44; y: 1; width: 120; key: "name"; text: qsTr("Name") }
-        Head { visible: files.sizes; x: parent.width - (files.dates ? 244 : 104); y: 1; width: 90; key: "size"; text: qsTr("Size"); atRight: true }
-        Head { visible: files.dates; x: parent.width - 140; y: 1; width: 126; key: "date"; text: qsTr("Date"); atRight: true }
-        Rectangle { y: 29; width: parent.width; height: 1; color: Theme.line }
+        height: Theme.px(30)
+        Head { x: 26 + Theme.px(18); y: 1; width: Theme.px(120); key: "name"; text: qsTr("Name") }
+        Head { visible: files.sizes; x: parent.width - 4 - Theme.px(files.dates ? 240 : 100); y: 1; width: Theme.px(90); key: "size"; text: qsTr("Size"); atRight: true }
+        Head { visible: files.dates; x: parent.width - Theme.px(140); y: 1; width: Theme.px(130) - 4; key: "date"; text: qsTr("Date"); atRight: true }
+        Rectangle { y: parent.height - 1; width: parent.width; height: 1; color: Theme.line }
     }
     ListView {
         id: list
@@ -141,7 +141,7 @@ Item {
             required property bool locked
             required property string target
             width: list.width
-            height: 34
+            height: Theme.px(34)
             radius: 8
             color: chosen ? Qt.alpha(Theme.accent, 0.26) : area.containsMouse ? Theme.hover : "transparent"
             border { width: ListView.isCurrentItem && files.activeFocus ? 1.5 : 0; color: Qt.alpha(Theme.accent, 0.8) }
@@ -149,19 +149,19 @@ Item {
             Accessible.name: name + (folder ? ", " + qsTr("folder") : "") + ", " + files.archive.size(size)
             Accessible.selected: chosen
             Accessible.onPressAction: files.act(index)
-            Glyph { x: 12; anchors.verticalCenter: parent.verticalCenter; size: 18; name: row.glyph; color: row.folder ? Theme.accent : Theme.dim }
+            Glyph { x: 12; anchors.verticalCenter: parent.verticalCenter; size: Theme.px(18); name: row.glyph; color: row.folder ? Theme.accent : Theme.dim }
             Text {
                 id: label
-                x: 40
+                x: 22 + Theme.px(18)
                 width: Math.min(implicitWidth, room)
-                readonly property real room: row.width - x - 10 - (files.dates ? 230 : files.sizes ? 92 : 0) - (row.locked ? 18 : 0)
+                readonly property real room: row.width - x - 10 - Theme.px(files.dates ? 230 : files.sizes ? 92 : 0) - (row.locked ? 5 + Theme.px(13) : 0)
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideMiddle
                 text: row.name
                 textFormat: Text.PlainText
                 maximumLineCount: 1
                 color: Theme.text
-                font.pixelSize: 13
+                font.pixelSize: Theme.px(13)
             }
             Text { // where it is, or where it leads
                 anchors { left: label.right; leftMargin: 10; verticalCenter: parent.verticalCenter }
@@ -172,11 +172,11 @@ Item {
                 textFormat: Text.PlainText
                 maximumLineCount: 1
                 color: Theme.faint
-                font.pixelSize: 12
+                font.pixelSize: Theme.px(12)
             }
-            Glyph { visible: row.locked; x: label.x + label.room + 4; anchors.verticalCenter: parent.verticalCenter; size: 13; name: "lock"; color: Theme.faint }
-            Text { visible: files.sizes; x: row.width - (files.dates ? 240 : 100); width: 90; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: files.archive.size(row.size); color: Theme.dim; font { pixelSize: 12; features: ({ "tnum": 1 }) } }
-            Text { visible: files.dates; x: row.width - 140; width: 130; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight; text: files.archive.date(row.date); color: Theme.dim; font { pixelSize: 12; features: ({ "tnum": 1 }) } }
+            Glyph { visible: row.locked; x: label.x + label.room + 4; anchors.verticalCenter: parent.verticalCenter; size: Theme.px(13); name: "lock"; color: Theme.faint }
+            Text { visible: files.sizes; x: row.width - Theme.px(files.dates ? 240 : 100); width: Theme.px(90); anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: files.archive.size(row.size); color: Theme.dim; font { pixelSize: Theme.px(12); features: ({ "tnum": 1 }) } }
+            Text { visible: files.dates; x: row.width - Theme.px(140); width: Theme.px(130); anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight; text: files.archive.date(row.date); color: Theme.dim; font { pixelSize: Theme.px(12); features: ({ "tnum": 1 }) } }
             MouseArea {
                 id: area
                 property point from
@@ -233,7 +233,7 @@ Item {
         anchors.centerIn: parent
         visible: files.archive.some && list.count === 0
         spacing: 8
-        Glyph { anchors.horizontalCenter: parent.horizontalCenter; size: 30; name: files.archive.wanted ? "search" : "folder-open"; color: Theme.faint }
-        Text { text: files.archive.wanted ? qsTr("Nothing has this name") : qsTr("Nothing in here"); color: Theme.dim; font.pixelSize: 13 }
+        Glyph { anchors.horizontalCenter: parent.horizontalCenter; size: Theme.px(30); name: files.archive.wanted ? "search" : "folder-open"; color: Theme.faint }
+        Text { text: files.archive.wanted ? qsTr("Nothing has this name") : qsTr("Nothing in here"); color: Theme.dim; font.pixelSize: Theme.px(13) }
     }
 }

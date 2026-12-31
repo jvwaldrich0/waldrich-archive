@@ -24,8 +24,8 @@ Window {
     visible: mode !== "extract" || late || sheetOpen || verdict !== ""
     width: quick ? 520 : 940
     height: quick ? 460 : 660
-    minimumWidth: 360
-    minimumHeight: 320
+    minimumWidth: Math.max(360, Theme.px(360))
+    minimumHeight: Math.max(320, Math.min(Theme.px(320), Screen.desktopAvailableHeight * 0.9))
 
     Settings { property alias format: creation.format }
 
@@ -242,7 +242,7 @@ Window {
     Key { sequence: "F5"; onActivated: window.archive.reload() }
     Key { sequences: ["Alt+Up", "Alt+Left", "Back"]; onActivated: window.archive.up() }
     Key { sequence: "Backspace"; enabled: !window.sheetOpen && !box.input.activeFocus; onActivated: window.archive.up() }
-    Key { sequence: "F10"; onActivated: window.menu(Qt.point(window.width, 44)) }
+    Key { sequence: "F10"; onActivated: window.menu(Qt.point(window.width, 14 + Theme.px(30))) }
     Key { sequence: "Escape"; onActivated: window.searching ? window.search(false) : window.archive.pickAll(false) }
 
     Rectangle {
@@ -261,12 +261,12 @@ Window {
                 window.startSystemMove();
         }
         onDoubleClicked: mouse => {
-            if (mouse.y < 48 && !window.quick)
+            if (mouse.y < way.y && !window.quick)
                 window.filled ? window.showNormal() : window.showMaximized();
         }
     }
 
-    WindowButtons { x: 18; y: 17.5; window: window }
+    WindowButtons { x: 18; y: 3.5 + Theme.px(14); window: window }
     Row {
         id: travel
         x: 86
@@ -281,14 +281,14 @@ Window {
         // in the middle of the window, or of the room that is left
         x: Math.max(from, Math.min((window.width - width) / 2, from + room - width))
         y: 10
-        height: 28
+        height: Theme.px(28)
         width: Math.min(implicitWidth, room)
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideMiddle
         text: window.some && !window.quick ? window.archive.title : "Archive"
         textFormat: Text.PlainText
         color: Theme.text
-        font { pixelSize: 13; weight: Font.DemiBold }
+        font { pixelSize: Theme.px(13); weight: Font.DemiBold }
     }
     Row {
         id: tools
@@ -296,20 +296,20 @@ Window {
         y: 8
         spacing: 2
         visible: !window.quick
-        GlyphButton { y: 2; glyph: "add"; label: qsTr("Add files"); visible: window.archive.editable && window.width > 460; enabled: !window.archive.busy; onClicked: window.addMenu(mapToItem(null, 0, height + 4)) }
-        GlyphButton { y: 2; glyph: "delete"; label: qsTr("Delete from the archive"); visible: window.archive.editable && window.width > 460; enabled: window.archive.picked > 0 && !window.archive.busy; onClicked: window.askDelete() }
+        GlyphButton { y: 2; glyph: "add"; label: qsTr("Add files"); visible: window.archive.editable && window.width > Theme.px(460); enabled: !window.archive.busy; onClicked: window.addMenu(mapToItem(null, 0, height + 4)) }
+        GlyphButton { y: 2; glyph: "delete"; label: qsTr("Delete from the archive"); visible: window.archive.editable && window.width > Theme.px(460); enabled: window.archive.picked > 0 && !window.archive.busy; onClicked: window.askDelete() }
         GlyphButton { y: 2; glyph: "search"; label: qsTr("Find"); visible: window.some; active: window.searching; onClicked: window.search(!window.searching) }
         GlyphButton { y: 2; glyph: "more-horiz"; label: qsTr("More"); onClicked: window.menu(mapToItem(null, width - 240, height + 4)) }
         Item { width: 6; height: 1; visible: window.some }
-        PillButton { visible: window.some; enabled: !window.archive.busy; glyph: window.width > 460 ? "" : "unarchive"; primary: true; text: window.width > 460 ? qsTr("Extract") : ""; Accessible.name: qsTr("Extract"); onClicked: extraction.show() }
+        PillButton { visible: window.some; enabled: !window.archive.busy; glyph: window.width > Theme.px(460) ? "" : "unarchive"; primary: true; text: window.width > Theme.px(460) ? qsTr("Extract") : ""; Accessible.name: qsTr("Extract"); onClicked: extraction.show() }
     }
 
     Item { // where we are
         id: way
         x: 16
-        y: 48
+        y: 20 + Theme.px(28)
         width: window.width - 32
-        height: window.some && !window.quick ? 32 : 0
+        height: window.some && !window.quick ? 4 + Theme.px(28) : 0
         visible: height > 0
         clip: true
         Row {
@@ -317,7 +317,7 @@ Window {
             readonly property var parts: [window.archive.title].concat(window.archive.crumbs)
             visible: !window.searching
             x: Math.min(0, way.width - width) // the end is what counts
-            height: 28
+            height: Theme.px(28)
             Repeater {
                 model: crumbs.parts
                 Row {
@@ -325,11 +325,11 @@ Window {
                     required property int index
                     required property string modelData
                     readonly property bool last: index === crumbs.parts.length - 1
-                    height: 28
-                    Text { visible: crumb.index > 0; width: 14; height: 28; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; text: "›"; color: Theme.faint; font.pixelSize: 14 }
+                    height: Theme.px(28)
+                    Text { visible: crumb.index > 0; width: Theme.px(14); height: Theme.px(28); horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; text: "›"; color: Theme.faint; font.pixelSize: Theme.px(14) }
                     Rectangle {
-                        width: Math.min(260, part.implicitWidth) + 14
-                        height: 28
+                        width: Math.min(Theme.px(260), part.implicitWidth) + 14
+                        height: Theme.px(28)
                         radius: 9
                         color: touch.containsMouse && !crumb.last ? Theme.hover : "transparent"
                         border { width: activeFocus ? 2 : 0; color: Theme.accent }
@@ -339,7 +339,7 @@ Window {
                         Accessible.onPressAction: window.archive.goTo(crumb.index)
                         Keys.onReturnPressed: window.archive.goTo(crumb.index)
                         Keys.onSpacePressed: window.archive.goTo(crumb.index)
-                        Text { id: part; x: 7; width: parent.width - 14; height: 28; verticalAlignment: Text.AlignVCenter; elide: Text.ElideMiddle; text: crumb.modelData; textFormat: Text.PlainText; maximumLineCount: 1; color: crumb.last ? Theme.text : Theme.dim; font.pixelSize: 13 }
+                        Text { id: part; x: 7; width: parent.width - 14; height: Theme.px(28); verticalAlignment: Text.AlignVCenter; elide: Text.ElideMiddle; text: crumb.modelData; textFormat: Text.PlainText; maximumLineCount: 1; color: crumb.last ? Theme.text : Theme.dim; font.pixelSize: Theme.px(13) }
                         MouseArea { id: touch; anchors.fill: parent; hoverEnabled: true; onClicked: window.archive.goTo(crumb.index) }
                     }
                 }
@@ -349,7 +349,7 @@ Window {
             id: box
             visible: window.searching
             width: parent.width
-            height: 28
+            height: Theme.px(28)
             radius: 9
             hint: qsTr("Find in the whole archive")
             onEdited: pause.restart()
@@ -375,11 +375,11 @@ Window {
             x: 1
             y: 1
             width: parent.width - 2
-            height: visible ? 34 : 0
+            height: visible ? Theme.px(34) : 0
             radius: 9
             color: Qt.alpha(Theme.warning, 0.16)
-            Glyph { x: 12; anchors.verticalCenter: parent.verticalCenter; size: 16; name: "warning"; color: Theme.warning }
-            Text { x: 38; width: parent.width - 50; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: qsTr("The archive is damaged: this is what could be read."); color: Theme.text; font.pixelSize: 12 }
+            Glyph { x: 12; anchors.verticalCenter: parent.verticalCenter; size: Theme.px(16); name: "warning"; color: Theme.warning }
+            Text { x: 22 + Theme.px(16); width: parent.width - x - 12; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: qsTr("The archive is damaged: this is what could be read."); color: Theme.text; font.pixelSize: Theme.px(12) }
         }
         Files {
             id: list
@@ -397,10 +397,10 @@ Window {
             opacity: slow.on ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.calm } }
             spacing: 12
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Reading the list of files…"); color: Theme.dim; font.pixelSize: 14 }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Reading the list of files…"); color: Theme.dim; font.pixelSize: Theme.px(14) }
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 220
+                width: Theme.px(220)
                 height: 6
                 radius: 3
                 color: Theme.hover
@@ -416,30 +416,30 @@ Window {
         x: 8
         width: window.width - 16
         y: window.height - height
-        height: window.quick ? 0 : (window.some ? 32 : 0) + job.height
+        height: window.quick ? 0 : (window.some ? Theme.px(32) : 0) + job.height
         JobView { id: job; width: parent.width; visible: height > 0; height: window.archive.busy ? implicitHeight : 0; clip: true; archive: window.archive; Behavior on height { NumberAnimation { duration: Theme.calm; easing.type: Easing.OutCubic } } }
         Row {
             anchors { left: parent.left; leftMargin: 12; bottom: parent.bottom }
-            height: 32
+            height: Theme.px(32)
             spacing: 10
             Text {
-                height: 32
+                height: Theme.px(32)
                 verticalAlignment: Text.AlignVCenter
                 text: window.archive.picked ? qsTr("%n selected", "", window.archive.picked) + "  ·  " + window.archive.size(window.archive.pickedWeight)
                     : window.archive.wanted ? qsTr("%n found", "", window.archive.count) : qsTr("%n file(s)", "", window.archive.files) + "  ·  " + window.archive.size(window.archive.weight)
                 color: Theme.dim
-                font.pixelSize: 12
+                font.pixelSize: Theme.px(12)
             }
-            Chip { anchors.verticalCenter: parent.verticalCenter; implicitHeight: 22; visible: window.archive.oldNames; glyph: "translate"; text: window.archive.encoding || qsTr("Old letters"); onClicked: window.letters(); Accessible.description: qsTr("Letters of the names") }
+            Chip { anchors.verticalCenter: parent.verticalCenter; implicitHeight: Theme.px(22); visible: window.archive.oldNames; glyph: "translate"; text: window.archive.encoding || qsTr("Old letters"); onClicked: window.letters(); Accessible.description: qsTr("Letters of the names") }
         }
         Text {
             anchors { right: parent.right; rightMargin: 12; bottom: parent.bottom }
-            height: 32
-            visible: window.width > 520
+            height: Theme.px(32)
+            visible: window.width > Theme.px(520)
             verticalAlignment: Text.AlignVCenter
             text: [window.archive.kind, window.archive.encrypted ? qsTr("with a password") : "", window.archive.editable ? "" : qsTr("only for reading"), qsTr("%1 on the disk").arg(window.archive.size(window.archive.onDisk))].filter(x => x).join("  ·  ")
             color: Theme.dim
-            font.pixelSize: 12
+            font.pixelSize: Theme.px(12)
         }
     }
 
@@ -448,8 +448,8 @@ Window {
         anchors { left: parent.left; right: parent.right; margins: 16; verticalCenter: parent.verticalCenter }
         spacing: 14
         JobView { id: view; width: parent.width; visible: window.archive.busy; archive: window.archive }
-        Glyph { visible: words.visible; anchors.horizontalCenter: parent.horizontalCenter; size: 34; name: "warning"; color: Theme.warning }
-        Text { id: words; visible: window.verdict !== "" && !window.archive.busy; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; maximumLineCount: 10; elide: Text.ElideRight; text: window.verdict; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: 13 }
+        Glyph { visible: words.visible; anchors.horizontalCenter: parent.horizontalCenter; size: Theme.px(34); name: "warning"; color: Theme.warning }
+        Text { id: words; visible: window.verdict !== "" && !window.archive.busy; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; maximumLineCount: 10; elide: Text.ElideRight; text: window.verdict; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: Theme.px(13) }
         PillButton { visible: words.visible; anchors.horizontalCenter: parent.horizontalCenter; primary: true; text: qsTr("Close"); onClicked: window.close() }
     }
 
